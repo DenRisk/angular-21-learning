@@ -1,0 +1,21 @@
+<h1>Linked Signals</h1>
+
+
+ <div class="product-category-list">
+   @for (category of categories(); track category) {
+     <button class="category-btn" (click)="selectedCategory.set(category)" [class.active]="category === selectedCategory()">
+       {{category}}
+     </button>
+   }
+ </div>
+
+<div class="product-list">
+  @for (product of filteredProducts(); track product.id) {
+    <div class="product-item">
+      <p class="product-item-id">{{ product.id }}</p>
+      <h3 class="product-item-name">{{ product.name }}</h3>
+      <p class="product-item-category">{{ product.category }}</p>
+      <button class="category-btn" style="margin-top: 1rem" (click)="removeItem(product.id)">Remove</button>
+    </div>
+  }
+</div>

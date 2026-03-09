@@ -1,7 +1,8 @@
-import { Component, computed, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterOutlet } from '@angular/router';
+import {Router, RouterOutlet } from '@angular/router';
+import {NAV_CONFIG} from './config/nav.config';
 
 export interface NavItem {
   id: string;
@@ -25,63 +26,12 @@ export interface NavSection {
   styleUrl: './app.scss'
 })
 export class App {
+
+  private router = inject(Router);
+
   readonly searchQuery = signal('');
-  readonly activeItem  = signal<NavItem | null>(null);
-
-  readonly navSections = signal<NavSection[]>([
-    {
-      title: 'Einführung',
-      icon: '◎',
-      expanded: true,
-      items: [
-        { id: 'getting-started', label: 'Erste Schritte', section: 'Einführung' },
-        { id: 'installation',   label: 'Installation',   section: 'Einführung' },
-        { id: 'overview',       label: 'Übersicht',      section: 'Einführung' },
-      ]
-    },
-    {
-      title: 'Grundlagen',
-      icon: '◈',
-      expanded: false,
-      items: [
-        { id: 'components', label: 'Components', section: 'Grundlagen' },
-        { id: 'templates',  label: 'Templates',  section: 'Grundlagen' },
-        { id: 'directives', label: 'Directives', section: 'Grundlagen' },
-        { id: 'services',   label: 'Services',   section: 'Grundlagen' },
-      ]
-    },
-    {
-      title: 'Routing',
-      icon: '⬡',
-      expanded: false,
-      items: [
-        { id: 'routes',    label: 'Routen definieren', section: 'Routing' },
-        { id: 'guards',    label: 'Guards',            section: 'Routing' },
-        { id: 'lazy-load', label: 'Lazy Loading',      section: 'Routing' },
-      ]
-    },
-    {
-      title: 'Formulare',
-      icon: '▣',
-      expanded: false,
-      items: [
-        { id: 'reactive',   label: 'Reactive Forms', section: 'Formulare' },
-        { id: 'template',   label: 'Template Forms', section: 'Formulare' },
-        { id: 'validation', label: 'Validierung',    section: 'Formulare' },
-      ]
-    },
-    {
-      title: 'HTTP & API',
-      icon: '◇',
-      expanded: false,
-      items: [
-        { id: 'httpclient',   label: 'HttpClient',   section: 'HTTP & API' },
-        { id: 'interceptors', label: 'Interceptors', section: 'HTTP & API' },
-        { id: 'observables',  label: 'Observables',  section: 'HTTP & API' },
-      ]
-    },
-  ]);
-
+  readonly activeItem  = signal<NavItem>(NAV_CONFIG[0].items[0]);
+  readonly navSections = signal<NavSection[]>(NAV_CONFIG);
 
   readonly allItems = computed(() =>
     this.navSections().flatMap(s => s.items)
@@ -121,7 +71,7 @@ export class App {
 
   navigate(item: NavItem): void {
     this.activeItem.set(item);
-    // this.router.navigate([item.route]);
+    this.router.navigate([`${item.section.toLowerCase()}/${item.id}`]);
   }
 
   prevItem(): void {
